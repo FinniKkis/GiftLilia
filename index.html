@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>March 8 — With You</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral:    #F4845F;
+      --rose:     #E8547A;
+      --blush:    #F9C5D1;
+      --peach:    #FBDDC6;
+      --cream:    #FFF5EE;
+      --deep:     #C2325A;
+      --gold:     #E8A87C;
+    }
+
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: linear-gradient(135deg, var(--peach) 0%, var(--blush) 50%, var(--peach) 100%);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* ── Background canvas for falling tulips ── */
+    #tulip-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+
+    /* ── Soft radial glow in centre ── */
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%,
+        rgba(255,245,238,.55) 0%, transparent 70%);
+    }
+
+    /* ── Card wrapper ── */
+    .scene {
+      position: relative; z-index: 2;
+      width: 100%; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .card {
+      width: min(480px, 90vw);
+      background: rgba(255,245,238,.82);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      border: 1.5px solid rgba(248,180,160,.55);
+      box-shadow:
+        0 8px 40px rgba(194,50,90,.12),
+        0 2px 0 rgba(255,255,255,.7) inset,
+        0 -1px 0 rgba(232,84,122,.15) inset;
+      padding: 40px 36px 36px;
+      text-align: center;
+      animation: cardIn .9s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity:0; transform: translateY(40px) scale(.95); }
+      to   { opacity:1; transform: translateY(0)   scale(1); }
+    }
+
+    /* ── Date badge ── */
+    .date-badge {
+      display: inline-block;
+      font-family: 'Playfair Display', serif;
+      font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--deep);
+      background: linear-gradient(90deg, var(--blush), var(--peach));
+      border-radius: 50px;
+      padding: 5px 20px;
+      margin-bottom: 22px;
+      animation: fadeDown .7s .3s both;
+    }
+
+    /* ── Photo frame ── */
+    .photo-frame {
+      position: relative;
+      width: 190px; height: 190px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      animation: floatUp 3.8s ease-in-out infinite;
+    }
+
+    @keyframes floatUp {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    .photo-frame::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--rose) 0%, var(--coral) 25%, var(--gold) 50%,
+        var(--coral) 75%, var(--rose) 100%);
+      animation: spinRing 6s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .photo-frame::after {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: var(--cream);
+      z-index: 1;
+    }
+
+    .photo-inner {
+      position: absolute; inset: 7px;
+      border-radius: 50%;
+      overflow: hidden;
+      z-index: 2;
+      background: linear-gradient(135deg, var(--peach) 0%, var(--blush) 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 6px;
+      color: rgba(194,50,90,.45);
+    }
+
+    /* Show image if present */
+    .photo-inner img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .photo-inner .placeholder-icon {
+      font-size: 2.4rem; line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(194,50,90,.2));
+    }
+
+    .photo-inner .placeholder-text {
+      font-size: .62rem; letter-spacing: .1em;
+      text-align: center; line-height: 1.4;
+      padding: 0 12px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+    }
+
+    /* ── Heading ── */
+    .headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--deep);
+      line-height: 1.15;
+      margin-bottom: 6px;
+      animation: fadeDown .7s .5s both;
+    }
+
+    .headline em {
+      font-style: italic; font-weight: 400;
+      color: var(--rose);
+    }
+
+    .subline {
+      font-style: italic;
+      font-size: 1.05rem; font-weight: 300;
+      color: var(--coral);
+      margin-bottom: 24px;
+      animation: fadeDown .7s .65s both;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+      animation: fadeDown .7s .75s both;
+    }
+
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    }
+
+    .divider-icon { font-size: 1rem; }
+
+    /* ── Gift button ── */
+    .gift-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-top: 4px;
+      padding: 14px 36px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; font-weight: 700; letter-spacing: .04em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--coral) 60%, var(--gold) 100%);
+      border: none; border-radius: 50px;
+      cursor: pointer; text-decoration: none;
+      box-shadow:
+        0 6px 24px rgba(232,84,122,.35),
+        0 1px 0 rgba(255,255,255,.3) inset;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      animation: fadeDown .7s .85s both, pulse 2.6s 1.6s ease-in-out infinite;
+    }
+
+    .gift-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 12px 32px rgba(232,84,122,.45), 0 1px 0 rgba(255,255,255,.3) inset;
+      filter: brightness(1.06);
+    }
+
+    .gift-btn:active {
+      transform: translateY(0) scale(.98);
+      box-shadow: 0 4px 14px rgba(232,84,122,.3);
+    }
+
+    .gift-btn .btn-icon {
+      font-size: 1.25rem;
+      animation: wiggle 1.4s 2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 6px 24px rgba(232,84,122,.35), 0 1px 0 rgba(255,255,255,.3) inset; }
+      50%      { box-shadow: 0 8px 36px rgba(232,84,122,.55), 0 1px 0 rgba(255,255,255,.3) inset; }
+    }
+
+    @keyframes wiggle {
+      0%,100% { transform: rotate(0deg); }
+      20%      { transform: rotate(-15deg); }
+      40%      { transform: rotate(15deg); }
+      60%      { transform: rotate(-8deg); }
+      80%      { transform: rotate(8deg); }
+    }
+
+    /* ── Petal scatter at bottom ── */
+    .petals-row {
+      display: flex; justify-content: center; gap: 4px;
+      margin-top: 22px;
+      animation: fadeDown .7s .95s both;
+    }
+
+    .petal { font-size: 1.1rem; animation: sway 2s ease-in-out infinite; }
+    .petal:nth-child(2) { animation-delay: .2s; }
+    .petal:nth-child(3) { animation-delay: .4s; }
+    .petal:nth-child(4) { animation-delay: .6s; }
+    .petal:nth-child(5) { animation-delay: .8s; }
+
+    @keyframes sway {
+      0%,100% { transform: rotate(-8deg); }
+      50%      { transform: rotate(8deg); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity:0; transform: translateY(-16px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════
+       MODAL
+    ══════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(80,10,30,.0);
+      backdrop-filter: blur(0px);
+      pointer-events: none;
+      transition: background .35s ease, backdrop-filter .35s ease;
+    }
+
+    .modal-overlay.active {
+      background: rgba(80,10,30,.45);
+      backdrop-filter: blur(8px);
+      pointer-events: all;
+    }
+
+    .modal-overlay.closing {
+      background: rgba(80,10,30,.0);
+      backdrop-filter: blur(0px);
+    }
+
+    /* ── Box ── */
+    .modal-box {
+      position: relative;
+      width: min(420px, 88vw);
+      background: linear-gradient(160deg, #fff8f4 0%, #fce8f0 60%, #fff3e8 100%);
+      border-radius: 32px;
+      border: 1.5px solid rgba(232,84,122,.25);
+      box-shadow:
+        0 24px 80px rgba(194,50,90,.28),
+        0 2px 0 rgba(255,255,255,.9) inset;
+      padding: 44px 32px 36px;
+      text-align: center;
+      overflow: hidden;
+
+      /* entry */
+      opacity: 0;
+      transform: scale(.6) rotate(-4deg);
+      transition: opacity .42s cubic-bezier(.22,1,.36,1),
+                  transform .42s cubic-bezier(.22,1,.36,1);
+    }
+
+    .modal-overlay.active .modal-box {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .modal-box.closing {
+      opacity: 0;
+      transform: scale(.75) rotate(3deg);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    /* ── Close button ── */
+    .modal-close {
+      position: absolute; top: 14px; right: 16px;
+      width: 32px; height: 32px;
+      border: none; border-radius: 50%;
+      background: rgba(232,84,122,.12);
+      color: var(--deep);
+      font-size: .9rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, transform .15s;
+      z-index: 5;
+    }
+
+    .modal-close:hover { background: rgba(232,84,122,.25); transform: scale(1.1) rotate(90deg); }
+
+    /* ── Burst rings ── */
+    .burst {
+      position: absolute; border-radius: 50%;
+      border: 2px solid var(--rose);
+      opacity: 0;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%) scale(0);
+      pointer-events: none;
+    }
+
+    .modal-overlay.active .burst {
+      animation: burstRing .7s ease-out both;
+    }
+
+    .burst-1 { width: 120px; height: 120px; border-color: var(--rose); }
+    .burst-2 { width: 200px; height: 200px; border-color: var(--coral); animation-delay: .1s !important; }
+    .burst-3 { width: 290px; height: 290px; border-color: var(--blush); animation-delay: .22s !important; }
+
+    @keyframes burstRing {
+      0%   { opacity: .8; transform: translate(-50%,-50%) scale(0); }
+      70%  { opacity: .3; }
+      100% { opacity: 0;  transform: translate(-50%,-50%) scale(1); }
+    }
+
+    /* ── Floating petals ── */
+    .modal-petals {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+
+    .modal-petals span {
+      position: absolute;
+      font-size: 1.3rem;
+      animation: floatPetal 4s ease-in-out infinite;
+      opacity: .6;
+    }
+
+    .modal-petals span:nth-child(1) { left:8%;  top:12%; animation-delay: 0s;   animation-duration: 3.8s; }
+    .modal-petals span:nth-child(2) { left:80%; top:8%;  animation-delay: .5s;  animation-duration: 4.2s; }
+    .modal-petals span:nth-child(3) { left:15%; top:75%; animation-delay: 1s;   animation-duration: 3.5s; }
+    .modal-petals span:nth-child(4) { left:75%; top:70%; animation-delay: .3s;  animation-duration: 4.5s; }
+    .modal-petals span:nth-child(5) { left:45%; top:85%; animation-delay: .8s;  animation-duration: 3.9s; }
+    .modal-petals span:nth-child(6) { left:60%; top:20%; animation-delay: 1.4s; animation-duration: 4.1s; }
+
+    @keyframes floatPetal {
+      0%,100% { transform: translateY(0) rotate(0deg);    opacity: .5; }
+      50%      { transform: translateY(-12px) rotate(20deg); opacity: .8; }
+    }
+
+    /* ── Tag ── */
+    .modal-tag {
+      font-family: 'Playfair Display', serif;
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 18px;
+    }
+
+    /* ── Gift image ── */
+    .gift-img {
+      width: 100%; max-height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 2px solid rgba(232,84,122,.2);
+      box-shadow: 0 8px 30px rgba(194,50,90,.18);
+      margin-bottom: 20px;
+      animation: imgReveal .5s .15s both;
+    }
+
+    @keyframes imgReveal {
+      from { opacity:0; transform: scale(.9) translateY(12px); }
+      to   { opacity:1; transform: scale(1)  translateY(0); }
+    }
+
+    /* ── Placeholder (shown until real image added) ── */
+    .gift-placeholder {
+      width: 100%; height: 200px;
+      border-radius: 20px;
+      border: 2px dashed rgba(232,84,122,.35);
+      background: linear-gradient(135deg, var(--peach) 0%, var(--blush) 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 20px;
+      color: rgba(194,50,90,.5);
+    }
+
+    .gift-ph-icon { font-size: 2.8rem; }
+    .gift-ph-text { font-size: .7rem; letter-spacing: .08em; font-style: italic; line-height: 1.6; }
+
+    /* ── Wish text ── */
+    .modal-wish {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 300; line-height: 1.75;
+      color: #7a3348;
+    }
+
+    .modal-wish em { font-style: italic; color: var(--rose); }
+
+  </style>
+</head>
+<body>
+
+  <canvas id="tulip-canvas"></canvas>
+  <div class="bg-glow"></div>
+
+  <div class="scene">
+    <div class="card">
+
+      <div class="date-badge">8 марта · Женский день</div>
+
+      <!-- ═══ PHOTO FRAME ═══ -->
+      <!-- To add your photo: place your image file inside the /img/ folder
+           and change  src="img/YOUR_PHOTO.jpg"  below.
+           Then delete the placeholder div.                           -->
+      <div class="photo-frame">
+        <div class="photo-inner" id="photoInner">
+          <!-- Uncomment the line below and set your image path:
+          <img src="img/YOUR_PHOTO.jpg" alt="Photo" />
+          -->
+          <span class="placeholder-icon">🌷</span>
+        </div>
+      </div>
+      <!-- ═══════════════════ -->
+
+      <h1 class="headline">С 8&nbsp;Марта <em>тебя!</em>&nbsp;</h1>
+      <p class="subline">Поздравляю тебя, красотка)</p>
+
+      <div class="divider"><span class="divider-icon">🌸</span></div>
+
+      <!-- ═══ GIFT BUTTON ═══ -->
+      <button class="gift-btn" id="giftBtn">
+        <span class="btn-icon">🎁</span>
+        Получить подарок!
+      </button>
+      <!-- ════════════════ -->
+
+      <div class="petals-row">
+        <span class="petal">🌷</span>
+        <span class="petal">🌸</span>
+        <span class="petal">🌺</span>
+        <span class="petal">🌸</span>
+        <span class="petal">🌷</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       GIFT MODAL
+       Place your gift image in /img/ folder
+       and set  src="img/YOUR_GIFT.jpg"  below
+  ════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box" id="modalBox">
+
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+
+      <!-- Burst rings -->
+      <div class="burst burst-1"></div>
+      <div class="burst burst-2"></div>
+      <div class="burst burst-3"></div>
+
+      <!-- Floating petals inside modal -->
+      <div class="modal-petals">
+        <span>🌸</span><span>🌷</span><span>🌺</span>
+        <span>🌷</span><span>🌸</span><span>🌺</span>
+      </div>
+
+      <p class="modal-tag">Твой подарок 🎀</p>
+
+      <!-- ═══ GIFT IMAGE ═══ -->
+      <img src="img/IMG_9447.PNG" alt="Подарок" class="gift-img" />
+      <!-- ══════════════════ -->
+
+      <p class="modal-wish">С праздником, родная! 🌷<br/><em>Пусть этот день будет волшебным</em></p>
+
+    </div>
+  </div>
+
+  <script>
+  /* ── Modal logic ── */
+  const btn     = document.getElementById('giftBtn');
+  const overlay = document.getElementById('modalOverlay');
+  const box     = document.getElementById('modalBox');
+  const closeBtn= document.getElementById('modalClose');
+
+  function openModal() {
+    overlay.classList.add('active');
+    // stagger the burst rings
+    box.querySelectorAll('.burst').forEach((b, i) => {
+      b.style.animationDelay = (i * .12) + 's';
+    });
+  }
+
+  function closeModal() {
+    overlay.classList.add('closing');
+    box.classList.add('closing');
+    setTimeout(() => {
+      overlay.classList.remove('active','closing');
+      box.classList.remove('closing');
+    }, 420);
+  }
+
+  btn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+
+  <script>
+  /* ── Falling tulips on canvas ── */
+  const canvas = document.getElementById('tulip-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  let W, H;
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* Colour palette matching the theme */
+  const COLOURS = ['#F4845F','#E8547A','#F9C5D1','#FBDDC6','#E8A87C','#C2325A','#F7A8B8'];
+
+  /* SVG tulip path drawn at origin, scaled via ctx.scale */
+  function drawTulip(ctx, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle   = color;
+    ctx.strokeStyle = 'rgba(255,255,255,.3)';
+    ctx.lineWidth   = .6;
+
+    /* stem */
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(120,180,80,.55)';
+    ctx.lineWidth   = 1.2;
+    ctx.moveTo(0, 10);
+    ctx.bezierCurveTo(2, 4, -2, 0, 0, -6);
+    ctx.stroke();
+
+    /* petals — simple tulip silhouette */
+    ctx.fillStyle   = color;
+    ctx.strokeStyle = 'rgba(255,255,255,.25)';
+    ctx.lineWidth   = .5;
+
+    /* centre petal */
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 4, 8, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    /* left petal */
+    ctx.beginPath();
+    ctx.ellipse(-5, -8, 3.5, 7, -.5, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    /* right petal */
+    ctx.beginPath();
+    ctx.ellipse(5, -8, 3.5, 7, .5, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /* Particle pool */
+  const TULIPS = [];
+  const COUNT  = 28;
+
+  function randomTulip(fromTop = false) {
+    return {
+      x:     Math.random() * W,
+      y:     fromTop ? -30 : Math.random() * H,
+      scale: .5 + Math.random() * .9,
+      speed: .4 + Math.random() * .7,
+      drift: (Math.random() - .5) * .4,
+      rot:   Math.random() * Math.PI * 2,
+      rotV:  (Math.random() - .5) * .025,
+      color: COLOURS[Math.floor(Math.random() * COLOURS.length)],
+      alpha: .25 + Math.random() * .45,
+    };
+  }
+
+  for (let i = 0; i < COUNT; i++) TULIPS.push(randomTulip(false));
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (const t of TULIPS) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.rot);
+      ctx.scale(t.scale, t.scale);
+      drawTulip(ctx, t.color, t.alpha);
+      ctx.restore();
+
+      t.y   += t.speed;
+      t.x   += t.drift;
+      t.rot += t.rotV;
+
+      if (t.y > H + 40) {
+        Object.assign(t, randomTulip(true));
+        t.x = Math.random() * W;
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  tick();
+  </script>
+</body>
+</html>
